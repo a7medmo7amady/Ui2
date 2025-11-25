@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Car Explorer web app – browse, search, favorite, and compare cars."
+    />
+    <title>Car Explorer - Home</title>
+    <link rel="stylesheet" href="../../dist/output.css" />
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+
+  <body class="theme-dark" data-page="home">
+    <nav class="bg-black/80 backdrop-blur-md text-white fixed w-full top-0 z-50 shadow-md">
+      <div class="max-w-7xl mx-auto px-4 lg:px-6 flex items-center justify-between h-20">
+        <a href="index.html" class="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+          Car Explorer
+        </a>
+        <ul class="flex items-center space-x-2 md:space-x-6">
+          <li><a href="index.html" class="px-2 md:px-3 py-2 rounded-md font-semibold bg-purple-600 text-sm md:text-base">Home</a></li>
+          <li><a href="cars.html" class="px-2 md:px-3 py-2 rounded-md font-semibold hover:bg-purple-600 transition text-sm md:text-base">All Cars</a></li>
+          <li><a href="favorites.html" class="px-2 md:px-3 py-2 rounded-md font-semibold hover:bg-purple-600 transition text-sm md:text-base">Fav</a></li>
+          <li><a href="compare.html" class="px-2 md:px-3 py-2 rounded-md font-semibold hover:bg-purple-600 transition text-sm md:text-base">Comp</a></li>
+        </ul>
+        <button id="themeToggle" class="button-action bg-purple-600 text-white hover:bg-purple-700 focus:ring-purple-500 px-3 py-2 rounded-md font-semibold transition text-sm md:text-base">
+          Light
+        </button>
+      </div>
+    </nav>
+
+    <main class="flex-1 pt-24 pb-8 px-4 sm:px-8 flex-grow">
+      <section class="max-w-7xl mx-auto">
+        <div class="mb-8">
+          <h1 class="text-4xl font-bold mb-2 bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+            Car Explorer
+          </h1>
+          <p class="text-gray-300">Browse and explore cars from different brands</p>
+        </div>
+
+        <div class="bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-6 mb-8">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-sm font-medium mb-2">Search</label>
+              <input 
+                type="text" 
+                id="carSearch" 
+                placeholder="Search by brand or model..."
+                class="w-full px-4 py-2 rounded-lg input-field focus:outline-none focus:ring-2 focus:ring-purple-500"
+              >
+            </div>
+
+            
+            <div>
+              <label class="block text-sm font-medium mb-2">Type</label>
+              <select id="typeFilter" class="w-full px-4 py-2 rounded-lg input-field focus:outline-none focus:ring-2 focus:ring-purple-500">
+                <option value="">All Types</option>
+                <option value="electric">Electric</option>
+                <option value="hybrid">Hybrid</option>
+                <option value="sports">Sports</option>
+                <option value="suv">SUV</option>
+                <option value="luxury">Luxury</option>
+              </select>
+            </div>
+
+            
+            <div>
+              <label class="block text-sm font-medium mb-2">Horsepower</label>
+              <select id="hpFilter" class="w-full px-4 py-2 rounded-lg input-field focus:outline-none focus:ring-2 focus:ring-purple-500">
+                <option value="">All Horsepower</option>
+                <option value="lt200">Less than 200 HP</option>
+                <option value="200to400">200-400 HP</option>
+                <option value="gt400">Over 400 HP</option>
+              </select>
+            </div>
+
+            
+            <div>
+              <label class="block text-sm font-medium mb-2">Max Price</label>
+              <input 
+                type="number" 
+                id="priceFilter" 
+                placeholder="Max price..."
+                class="w-full px-4 py-2 rounded-lg input-field focus:outline-none focus:ring-2 focus:ring-purple-500"
+              >
+            </div>
+            
+            
+            <div>
+              <label class="block text-sm font-medium mb-2">Sort By</label>
+              <select id="sortSelect" class="w-full px-4 py-2 rounded-lg input-field focus:outline-none focus:ring-2 focus:ring-purple-500">
+                <option value="default">Default</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="hp-asc">Horsepower: Low to High</option>
+                <option value="hp-desc">Horsepower: High to Low</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        
+        <div id="loadingSkeleton" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+          <div class="car-card">
+            <div class="skeleton h-48 rounded-lg mb-4"></div>
+            <div class="skeleton h-6 w-3/4 mb-2 rounded"></div>
+            <div class="skeleton h-4 w-1/2 rounded"></div>
+          </div>
+          <div class="car-card">
+            <div class="skeleton h-48 rounded-lg mb-4"></div>
+            <div class="skeleton h-6 w-3/4 mb-2 rounded"></div>
+            <div class="skeleton h-4 w-1/2 rounded"></div>
+          </div>
+          <div class="car-card">
+            <div class="skeleton h-48 rounded-lg mb-4"></div>
+            <div class="skeleton h-6 w-3/4 mb-2 rounded"></div>
+            <div class="skeleton h-4 w-1/2 rounded"></div>
+          </div>
+        </div>
+
+        <div id="carsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        </div>
+
+        
+        <div id="noResults" class="hidden text-center py-16">
+          <div class="text-6xl mb-4">🔍</div>
+          <h2 class="text-2xl font-semibold mb-2">No cars found</h2>
+          <p class="text-gray-400">Try adjusting your search or filters</p>
+        </div>
+      </section>
+    </main>
+
+    <footer
+      class="bg-black/80 border-t border-gray-800 text-gray-400 py-4 text-center mt-10"
+    >
+      <div class="max-w-7xl mx-auto px-4">
+        <p class="text-xs sm:text-sm">
+          &copy; 2025 Car Explorer Inc. All rights reserved.
+        </p>
+        <div class="flex justify-center space-x-4 mt-2 text-xs">
+          <a href="#" class="hover:text-brand-light">Privacy Policy</a>
+          <a href="#" class="hover:text-brand-light">Terms of Service</a>
+          <a href="#" class="hover:text-brand-light">Contact</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="../js/app.js"></script>
+  </body>
+</html>

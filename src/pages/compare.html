@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compare Cars - Car Explorer</title>
+    <link rel="stylesheet" href="../../dist/output.css">
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-page="compare" class="theme-dark flex flex-col min-h-screen">
+    <nav class="bg-black/80 backdrop-blur-md text-white fixed w-full top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 lg:px-6 flex items-center justify-between h-20">
+            <a href="index.html" class="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+                    Car Explorer
+                </a>
+            <ul class="flex items-center space-x-2 md:space-x-6">
+                <li><a href="index.html" class="px-2 md:px-3 py-2 rounded-md font-semibold hover:bg-purple-600 transition text-sm md:text-base">Home</a></li>
+                <li><a href="cars.html" class="px-2 md:px-3 py-2 rounded-md font-semibold hover:bg-purple-600 transition text-sm md:text-base">All Cars</a></li>
+                <li><a href="favorites.html" class="px-2 md:px-3 py-2 rounded-md font-semibold hover:bg-purple-600 transition text-sm md:text-base">Fav</a></li>
+                <li><a href="compare.html" class="px-2 md:px-3 py-2 rounded-md font-semibold bg-purple-600 text-sm md:text-base">Comp</a></li>
+            </ul>
+            <button id="themeToggle" class="button-action bg-purple-600 text-white hover:bg-purple-700 focus:ring-purple-500 px-3 py-2 rounded-md font-semibold transition text-sm md:text-base">
+                Light
+            </button>
+        </div>
+    </nav>
+
+    <main class="flex-grow pt-24 px-2 sm:px-4 md:px-8 w-full">
+        <div class="w-full">
+            <h1 class="text-3xl sm:text-4xl font-bold mb-2 sm:mb-4 bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent px-2 sm:px-0">
+                Compare Cars
+            </h1>
+            <p class="text-gray-300 mb-6 sm:mb-8 text-sm sm:text-base px-2 sm:px-0">Select cars from your favorites to compare them side-by-side</p>
+
+            
+            <div class="bg-white/10 backdrop-blur-xl border border-white/20 rounded-xl sm:rounded-2xl p-4 sm:p-6 mb-6 sm:mb-8 mx-2 sm:mx-0">
+                <h2 class="text-lg sm:text-2xl font-semibold mb-3 sm:mb-4 text-gray-100">Add Cars to Compare</h2>
+                <div id="favoritesForComparison" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
+                    
+                </div>
+            </div>
+
+            
+            <div class="bg-white/10 backdrop-blur-xl border border-white/20 rounded-xl sm:rounded-2xl p-3 sm:p-6 mb-6 sm:mb-8 mx-2 sm:mx-0 overflow-x-auto">
+                <div id="compareContainer" class="min-w-full">
+                    
+                </div>
+            </div>
+
+
+        </div>
+    </main>
+
+    <footer class="bg-black/90 backdrop-blur-md border-t border-gray-700 text-gray-400 py-6 text-center mt-16">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="text-sm">&copy; 2025 Car Explorer. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { getFavorites } from '../js/storage.js';
+        import { fetchCars } from '../js/api.js';
+        import { getComparisonList, addToComparison, removeFromComparison, calculateComparisonStats } from '../js/compare.js';
+        import { createComparisonCard, formatPrice } from '../js/ui.js';
+        
+        let favoriteCars = [];
+        
+        const init = async () => {
+            const favorites = getFavorites();
+            const cars = await fetchCars();
+            favoriteCars = cars.filter(car => favorites.includes(car.id));
+            
+            renderFavoritesForComparison();
+            updateComparison();
+        };
+        
+        const renderFavoritesForComparison = () => {
+            const container = document.getElementById('favoritesForComparison');
+            const comparisonList = getComparisonList();
+            
+            if (favoriteCars.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-8">
+                        <p class="text-gray-400 mb-4">No favorites available. Add cars to favorites first!</p>
+                        <a href="cars.html" class="button-action bg-purple-600 text-white hover:bg-purple-700 inline-block">
+                            Browse Cars
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = favoriteCars.map(car => `
+                <label class="flex items-center space-x-3 bg-white/5 rounded-lg p-3 cursor-pointer hover:bg-white/10 transition">
+                    <input 
+                        type="checkbox" 
+                        value="${car.id}"
+                        ${comparisonList.includes(car.id) ? 'checked' : ''}
+                        onchange="window.handleComparisonToggle(${car.id}, this.checked)"
+                        class="w-5 h-5 text-purple-600 bg-gray-800 border-gray-600 rounded focus:ring-purple-500"
+                    >
+                    <span class="text-sm font-medium">${car.brand} ${car.model}</span>
+                </label>
+            `).join('');
+        };
+        
+        const updateComparison = async () => {
+            const comparisonList = getComparisonList();
+            const cars = await fetchCars();
+            const compareCars = cars.filter(car => comparisonList.includes(car.id));
+            
+            const container = document.getElementById('compareContainer');
+            
+            if (compareCars.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-16 w-full">
+                        <div class="text-6xl mb-4">⚖️</div>
+                        <h2 class="text-xl sm:text-2xl font-semibold mb-2">No cars selected for comparison</h2>
+                        <p class="text-gray-400 text-sm sm:text-base">Check the boxes above to add cars to compare</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = `
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 w-full">
+                    ${compareCars.map(car => createComparisonCard(car)).join('')}
+                </div>
+            `;
+        };
+        
+        window.handleComparisonToggle = (carId, checked) => {
+            if (checked) {
+                const success = addToComparison(carId);
+                if (!success) {
+                    renderFavoritesForComparison();
+                    return;
+                }
+            } else {
+                removeFromComparison(carId);
+            }
+            updateComparison();
+        };
+        
+        window.removeFromComparison = (carId) => {
+            removeFromComparison(carId);
+            renderFavoritesForComparison();
+            updateComparison();
+        };
+        
+        init();
+    </script>
+    <script type="module" src="../js/app.js"></script>
+</body>
+</html>
